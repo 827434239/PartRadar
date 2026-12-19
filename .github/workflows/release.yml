@@ -1,0 +1,69 @@
+name: Release PartRadar
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build standalone PartRadar-Bridge.exe
+        shell: cmd
+        run: pc-bridge-native\build-exe.bat
+
+      - name: Run Android unit tests & build APK
+        shell: pwsh
+        run: |
+          Set-Location android-app
+          .\gradlew.bat testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Prepare release artifacts (APK + EXE only)
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v1.0.0" }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item "android-app\app\build\outputs\apk\debug\app-debug.apk" "release\PartRadar-$tag.apk" -Force
+          Get-ChildItem release | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v1.0.0" }
+          $lines = @(
+            "## PartRadar（立创料盘雷达）$tag",
+            "",
+            "专为电子 DIY 打造的扫码元器件库存管理 + 嘉立创EDA专业版实时高亮焊接位号工具（纯本地免费开源）。",
+            "",
+            "### 下载说明（小白仅需这 2 个文件）",
+            "- **PartRadar-$tag.apk**：Android 手机端（已内置离线中文 OCR 与嘉立创插件 .eext，可在 App「连接」页一键分享插件到电脑）。",
+            "- **PartRadar-Bridge.exe**：Windows 绿色单文件桥接程序（仅 ~54 KB，免装 Node.js、免管理员权限，网页内自带配对二维码和 .eext 插件一键下载）。",
+            "",
+            "### 三步上手",
+            "1. 手机安装 APK，电脑双击运行 PartRadar-Bridge.exe；",
+            "2. 在打开的网页一键下载 lceda-part-radar.eext，导入嘉立创EDA专业版（高级 -> 扩展管理器 -> 导入扩展），勾选「允许外部交互」并点击顶部菜单连接；",
+            "3. 手机扫屏幕二维码配对，即可一键对账工程 BOM、导出立创缺料采购单、手焊扫料实时高亮位号！"
+          )
+          $notesFile = "release\notes.md"
+          Set-Content -Path $notesFile -Value ($lines -join "`n") -Encoding UTF8
+          gh release create $tag `
+            "release\PartRadar-$tag.apk" `
+            "release\PartRadar-Bridge.exe" `
+            --title "PartRadar $tag (手机 APK + 54KB 绿色 EXE)" `
+            --notes-file $notesFile
