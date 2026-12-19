@@ -1,0 +1,21 @@
+# Android / Gradle local & build outputs
+android-app/local.properties
+android-app/.gradle/
+android-app/.idea/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+*.iml
+*.jks
+*.keystore
+
+# Local promo recordings, raw photos, TTS cache & release binaries
+# (Upload APK / PartRadar-Bridge.exe / demo video to GitHub Releases instead)
+promo/
+release/
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

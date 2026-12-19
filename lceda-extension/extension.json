@@ -1,0 +1,103 @@
+{
+  "name": "lceda-part-radar",
+  "uuid": "8f2a9c4e7b1d4a6295c0e3f81a4b7d29",
+  "displayName": "立创料盘雷达 (PartRadar)",
+  "description": "联动手机立创料盘雷达 App：同步当前 PCB 物料 BOM 查库存，手焊扫码实时高亮待焊位号。",
+  "version": "1.0.0",
+  "publisher": "PartRadar",
+  "engines": {
+    "eda": "^2.2.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "extension-store",
+    "url": ""
+  },
+  "categories": "PCB",
+  "keywords": [
+    "BOM",
+    "LCSC",
+    "Solder",
+    "Highlight",
+    "Inventory"
+  ],
+  "images": {
+    "logo": "./images/logo.png"
+  },
+  "homepage": "",
+  "bugs": "",
+  "activationEvents": {},
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "home": [
+      {
+        "id": "partRadarHomeRoot",
+        "title": "立创料盘雷达",
+        "menuItems": [
+          {
+            "id": "partRadarHomeConnect",
+            "title": "连接电脑桥接服务",
+            "registerFn": "connectBridge"
+          },
+          {
+            "id": "partRadarHomeStatus",
+            "title": "查看连接状态与帮助",
+            "registerFn": "showStatus"
+          }
+        ]
+      }
+    ],
+    "sch": [
+      {
+        "id": "partRadarSchRoot",
+        "title": "立创料盘雷达",
+        "menuItems": [
+          {
+            "id": "partRadarSchConnect",
+            "title": "连接电脑桥接服务",
+            "registerFn": "connectBridge"
+          },
+          {
+            "id": "partRadarSchStatus",
+            "title": "查看连接状态",
+            "registerFn": "showStatus"
+          }
+        ]
+      }
+    ],
+    "pcb": [
+      {
+        "id": "partRadarPcbRoot",
+        "title": "立创料盘雷达",
+        "menuItems": [
+          {
+            "id": "partRadarPcbConnect",
+            "title": "连接电脑桥接服务 (18920)",
+            "registerFn": "connectBridge"
+          },
+          {
+            "id": "partRadarPcbSync",
+            "title": "同步当前 PCB 物料到手机",
+            "registerFn": "syncBomNow"
+          },
+          {
+            "id": "partRadarPcbClear",
+            "title": "清除当前高亮",
+            "registerFn": "clearHighlight"
+          },
+          {
+            "id": "partRadarPcbDisconnect",
+            "title": "断开桥接连接",
+            "registerFn": "disconnectBridge"
+          },
+          {
+            "id": "partRadarPcbStatus",
+            "title": "查看连接状态与帮助",
+            "registerFn": "showStatus"
+          }
+        ]
+      }
+    ]
+  }
+}
